@@ -24,9 +24,12 @@ import xbmc
 import xbmcgui
 import json
 from urllib.parse import unquote
-from threading import Condition
+from threading import Condition, Lock
 
 monitor = xbmc.Monitor()
+
+# used to prevent multiple calls to xbmcvfs from different threads
+vfs_lock = Lock()
 
 def log(msg, level=xbmc.LOGDEBUG):
     from . import settings

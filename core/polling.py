@@ -28,6 +28,12 @@ def _paused():
     return xbmc.Player().isPlaying() and settings.PAUSE_ON_PLAYBACK
 
 
+def _library_scanning():
+    # Kodi's own library scanner can scan the same media sources (including
+    # network shares), so stop if there is already an internal scan in progress
+    return xbmc.getCondVisibility('Library.IsScanning')
+
+
 def hidden(path):
     return path.startswith('.') or path.startswith('_UNPACK')
 
@@ -52,7 +58,7 @@ class Poller(EventEmitter):
     list_files = None
 
     def __init__(self, event_queue, watch, timeout=1):
-        EventEmitter.__init__(self, event_queue, watch, timeout)
+        EventEmitter.__init__(self, event_queue, watch, timeout=timeout)
         self._snapshot = None
 
     def take_snapshot(self):
@@ -74,6 +80,8 @@ class Poller(EventEmitter):
         if self.stopped_event.wait(self.polling_interval):
             return
         if _paused():
+            return
+        if _library_scanning():
             return
         if self.is_offline():
             return

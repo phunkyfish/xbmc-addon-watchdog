@@ -47,8 +47,8 @@ class MultiEmitterObserver(BaseObserver):
 
     def schedule(self, event_handler, path, emitter_cls=None):
         with self._lock:
-            watch = ObservedWatch(path, True)
-            emitter = emitter_cls(self.event_queue, watch, self.timeout)
+            watch = ObservedWatch(path, recursive=True)
+            emitter = emitter_cls(self.event_queue, watch, timeout=self.timeout)
             if self.is_alive():
                 emitter.start()
             self._add_handler_for_watch(event_handler, watch)
@@ -60,10 +60,13 @@ class MultiEmitterObserver(BaseObserver):
 def select_emitter(path):
     import xbmcvfs
     from . import settings
-    from .utils import log
+    from .utils import log, vfs_lock
 
-    if is_url(path) and xbmcvfs.exists(path):
-        return VFSPoller
+    if is_url(path):
+        with vfs_lock:
+            path_exists = xbmcvfs.exists(path)
+        if path_exists:
+            return VFSPoller
 
     if os.path.exists(path):
         if settings.POLLING:
