@@ -47,12 +47,12 @@ def _get_mtime(path):
 
 class _Recursive(Poller):
     polling_interval = 1
-    list_files = partial(file_list_from_walk(_walk))
+    list_files = staticmethod(partial(file_list_from_walk(_walk)))
 
 
 class _NonRecursive(PollerNonRecursive):
     polling_interval = 1
-    list_files = partial(_list_files)
-    get_mtime = partial(_get_mtime)
+    list_files = staticmethod(partial(_list_files))
+    get_mtime = staticmethod(partial(_get_mtime))
 
 LocalPoller = _Recursive if settings.RECURSIVE else _NonRecursive
